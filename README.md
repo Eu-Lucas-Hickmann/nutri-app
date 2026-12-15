@@ -5,7 +5,7 @@ Back-end do sistema de gestão nutricional: API REST em Java + Spring Boot + Pos
 **Tenant:** uma clínica/conta, com uma ou mais nutricionistas dentro.
 **Cliente:** qualquer coisa que fale HTTP (Insomnia, app, site futuro). Este repositório não entrega tela.
 **Status:** em construção (etapa 0).
-**Backlog:** [Kanban público](https://github.com/users/Eu-Lucas-Hickmann/projects/3) — 9 etapas, issues #1 a #9.
+**Backlog:** [Kanban público](https://github.com/users/Eu-Lucas-Hickmann/projects/3) — 9 epics (#1 a #9) quebrados em **63 cards de 1 a 2 h**, um por sub-issue.
 
 > ⚠️ **Dados de saúde são dados pessoais sensíveis (LGPD).** Repositório público **nunca** recebe dado real: nem paciente, nem `.env`, nem dump. O ambiente de demonstração roda com dados sintéticos; o ambiente real é privado.
 
@@ -499,10 +499,10 @@ A ordem não é negociável: **tenant e autenticação vêm antes do primeiro ca
 
 **Como ler os prazos.** As horas abaixo são de **código e depuração**, não de calendário. "1 semana"
 pressupõe 10 a 12 horas. Quem estuda à noite e estagia de dia tem, realisticamente, 8 a 10 horas
-por semana — então o recorte de portfólio (etapas 0 a 8) leva de **9 a 11 semanas**, não 6.
+por semana — então o recorte de portfólio (etapas 0 a 8) leva de **9 a 12 semanas**, não 6.
 Com 15 h/semana, encolhe para ~6.
 
-| Ritmo | Horas/semana | Etapas 0–8 (~94 h) |
+| Ritmo | Horas/semana | Etapas 0–8 (~90,5 h) |
 |---|---|---|
 | 1 h por dia útil + sábado | ~8 h | ~12 semanas |
 | 1,5 h por dia útil + fim de semana | ~12 h | ~8 semanas |
@@ -516,6 +516,8 @@ energético e a auditoria, mas mantém o que a entrevista cobra: multi-tenancy p
 e uma regra de negócio testada. Corte a etapa 6 e a 8 — nunca a 3 nem a 7.
 
 Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra principal, commit e card fechado.
+
+**Granularidade:** cada etapa está quebrada em **cards de 1 a 2 h** no [board](https://github.com/users/Eu-Lucas-Hickmann/projects/3), um por sub-issue. São 63 cards, 90,5 h no total. Em semana com estágio e faculdade cabem **1 a 2 cards por dia útil** — 6 a 8 por semana, 8 a 12 h; as 63 sub-issues fecham em 9 a 12 semanas. Três cards por dia é ritmo de férias: 2 a 3 por dia, todo dia, dá 2 a 6 h/dia, o dobro do que cabe numa semana normal. A etapa fecha quando todas as sub-issues estiverem em `Pronto`.
 
 ### Etapa 0 — Decisões (2 h)
 
@@ -548,6 +550,7 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 - [ ] `POST /api/auth/login`: valida senha, devolve access + refresh.
 - [ ] `JwtAuthenticationFilter`: valida token, extrai `tid`, popula `SecurityContext` **e** `TenantContext`.
 - [ ] `TenantContext` com `ThreadLocal`, limpo em `finally`.
+- [ ] `V3__cria_refresh_token.sql` (hash, expiração e revogação).
 - [ ] `POST /api/auth/refresh` com hash no banco e rotação.
 - [ ] `GET /api/auth/me`: devolve usuário e tenant do token.
 - [ ] `SecurityFilterChain` stateless, `permitAll` só em `/auth/**` e `/ping`.
@@ -558,9 +561,9 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 
 ---
 
-### Etapa 3 — Paciente com isolamento provado (~12 h)
+### Etapa 3 — Paciente com isolamento provado (~13 h)
 
-- [ ] `V3__cria_paciente.sql` com `tenant_id NOT NULL`, `responsavel_id` opcional e **unique composta `(id, tenant_id)`**.
+- [ ] `V4__cria_paciente.sql` com `tenant_id NOT NULL`, `responsavel_id` opcional e **unique composta `(id, tenant_id)`**.
 - [ ] Entidade, repositório com `findByIdAndTenantId`, DTOs e service.
 - [ ] `POST/GET/GET{id}/PUT` e `PATCH /inativar`.
 - [ ] Service lê o tenant **do contexto**, nunca do controller.
@@ -577,7 +580,7 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 
 ### Etapa 4 — Anamnese (~8 h)
 
-- [ ] `V4__cria_anamnese.sql` com FK composta `(paciente_id, tenant_id)`.
+- [ ] `V5__cria_anamnese.sql` com FK composta `(paciente_id, tenant_id)`.
 - [ ] Rotas aninhadas `/pacientes/{id}/anamneses`.
 - [ ] Service resolve o paciente **pelo tenant** antes de tocar na anamnese.
 
@@ -587,9 +590,9 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 
 ---
 
-### Etapa 5 — Medidas, IMC e evolução (~12 h)
+### Etapa 5 — Medidas, IMC e evolução (~11 h)
 
-- [ ] `V5__cria_medida.sql` + `medida_item` (FK composta).
+- [ ] `V6__cria_medida.sql` + `medida_item` (FK composta).
 - [ ] CRUD de medida dentro do paciente.
 - [ ] `GET /pacientes/{id}/evolucao`: série de peso e IMC por data, pronta para gráfico.
 - [ ] Teste de cálculo de IMC (unidade, sem banco).
@@ -602,7 +605,7 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 
 ### Etapa 6 — Cálculo energético (~8 h)
 
-- [ ] `V6__cria_calculo_energetico.sql` com `tenant_id` e FK composta para `paciente`.
+- [ ] `V7__cria_calculo_energetico.sql` com `tenant_id` e FK composta para `paciente`.
 - [ ] `POST /pacientes/{id}/calculos-energeticos`: recebe peso, altura, idade, sexo, fator de atividade e fórmula.
 - [ ] `CalculoEnergeticoService` isolado — **sem repositório**, recebe números e devolve números.
 - [ ] Persistir o retrato (entradas + TMB + GET) e `GET /pacientes/{id}/calculos-energeticos`.
@@ -616,7 +619,7 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 
 ---
 
-### Etapa 7 — Deploy do demo (~10 h)
+### Etapa 7 — Deploy do demo (~9 h)
 
 - [ ] `Dockerfile` multi-stage.
 - [ ] Neon (PostgreSQL gratuito) + Render (Docker gratuito).
@@ -631,9 +634,9 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 
 ---
 
-### Etapa 8 — Admin e auditoria (~12 h)
+### Etapa 8 — Admin e auditoria (~11 h)
 
-- [ ] `V7__cria_audit_log.sql`.
+- [ ] `V8__cria_audit_log.sql`.
 - [ ] `/api/admin/**` só para `SUPER_ADMIN`.
 - [ ] Toda leitura cross-tenant grava `audit_log` (quem, qual tenant, quando, IP).
 - [ ] Endpoint de listagem de tenants.
@@ -659,10 +662,12 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 ## 11. Fluxo de trabalho
 
 - `main` estável; nada de commit direto.
-- Branch por card: `feat/12-cadastro-paciente`.
+- Um card = uma branch = um PR. Exemplo: card #38 → `feat/38-paciente-service`.
 - Commit no padrão: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
-- PR mesmo sozinho, com `Closes #12`.
-- Kanban: **Backlog → Fazendo → Revisão/Teste → Pronto**, "Fazendo" limitado a 2.
+- PR mesmo sozinho, com `Closes #38` no corpo.
+- Kanban: **Backlog → Fazendo → Revisão/Teste → Pronto**, com no máximo 2 cards em "Fazendo".
+  Puxe o próximo card só quando fechar o anterior.
+- Card fechado = código na `main` + teste passando + sub-issue em `Pronto`.
 - Uma decisão por etapa em `docs/adr/`, meia página: contexto, decisão, consequência.
 
 Passo a passo dos comandos, do branch ao merge (e o que fazer quando dá errado): [`docs/GIT-FLUXO.md`](docs/GIT-FLUXO.md).
@@ -757,7 +762,7 @@ CREATE TABLE usuario (
 CREATE INDEX idx_usuario_tenant ON usuario (tenant_id);
 ```
 
-> **Nunca edite migration aplicada.** Mudou? `V3__...`.
+> **Nunca edite migration aplicada.** Mudou? `V9__...`.
 > `Unsupported Database: PostgreSQL` → falta `org.flywaydb:flyway-database-postgresql`.
 > Seed só em perfil `dev`/`demo` (`CommandLineRunner`), nunca em `prod`.
 
