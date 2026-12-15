@@ -665,6 +665,8 @@ Cada etapa termina com: migration aplicada, endpoint documentado, teste da regra
 - Kanban: **Backlog → Fazendo → Revisão/Teste → Pronto**, "Fazendo" limitado a 2.
 - Uma decisão por etapa em `docs/adr/`, meia página: contexto, decisão, consequência.
 
+Passo a passo dos comandos, do branch ao merge (e o que fazer quando dá errado): [`docs/GIT-FLUXO.md`](docs/GIT-FLUXO.md).
+
 ---
 
 ## 12. Como rodar
