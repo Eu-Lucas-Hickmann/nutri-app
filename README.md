@@ -5,6 +5,7 @@ Back-end do sistema de gestão nutricional: API REST em Java + Spring Boot + Pos
 **Tenant:** uma clínica/conta, com uma ou mais nutricionistas dentro.
 **Cliente:** qualquer coisa que fale HTTP (Insomnia, app, site futuro). Este repositório não entrega tela.
 **Status:** em construção (etapa 0).
+**Backlog:** [Kanban público](https://github.com/users/Eu-Lucas-Hickmann/projects/3) — 9 etapas, issues #1 a #9.
 
 > ⚠️ **Dados de saúde são dados pessoais sensíveis (LGPD).** Repositório público **nunca** recebe dado real: nem paciente, nem `.env`, nem dump. O ambiente de demonstração roda com dados sintéticos; o ambiente real é privado.
 
