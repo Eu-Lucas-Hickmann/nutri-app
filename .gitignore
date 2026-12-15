@@ -1,0 +1,29 @@
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.ipr
+*.iws
+
+# Ambiente (segredos nunca entram no repo)
+.env
+*.env
+!.env.example
+
+# Dados e backups (LGPD: nunca versionar)
+*.dump
+*.sql.gz
+/data/
+
+# Logs
+*.log
+
+# SO
+.DS_Store
+Thumbs.db
